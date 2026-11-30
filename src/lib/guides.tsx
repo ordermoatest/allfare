@@ -48,6 +48,7 @@ const BASE: Guide[] = [
             ))}
           </tbody>
         </table>
+        <Tip>기초생활수급자 급여별 기준은 <a href="/guide/basic-livelihood-2027">2027 기초생활수급자 기준표</a>, 50% 이하 가구는 <a href="/guide/near-poverty">차상위계층 가이드</a>를 보세요.</Tip>
         <p className="gsmall">보건복지부 고시 기준이에요. 표의 금액은 만원 단위로 반올림했어요.</p>
 
         <MedianCalc />
