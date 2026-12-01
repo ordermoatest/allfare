@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
       lc: r.scope === 'local' ? 1 : undefined,
       rg: r.scope !== 'local' && looksRegional(r.name as string, r.summary as string) ? 1 : undefined,
     }));
-    return NextResponse.json({ items, asOf: await lastSync('benefits'), region: validSgg ? `${sido} ${sgg}` : validSido ? sido : '전국' }, {
+    return NextResponse.json({ items, asOf: await lastSync('benefits', { fresh: true }), region: validSgg ? `${sido} ${sgg}` : validSido ? sido : '전국' }, {
       headers: { 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' },
     });
   } catch (e) {

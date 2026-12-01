@@ -20,5 +20,5 @@ export async function GET(req: NextRequest) {
     const { count } = await db().from('culture_stores').select('id', { count: 'exact', head: true }).eq('geo_status', 'ok');
     ready = (count ?? 0) > 1000;
   }
-  return NextResponse.json({ items: data || [], ready, asOf: await lastSync('stores_import') }, { headers: { 'Cache-Control': ready ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'no-store' } });
+  return NextResponse.json({ items: data || [], ready, asOf: await lastSync('stores_import', { fresh: true }) }, { headers: { 'Cache-Control': ready ? 'public, s-maxage=3600, stale-while-revalidate=86400' : 'no-store' } });
 }

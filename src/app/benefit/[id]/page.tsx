@@ -14,6 +14,9 @@ import { fitDesc } from '@/lib/text';
 import { indexedBenefitIds } from '@/lib/server/sitemaps';
 
 export const revalidate = 86400; // 하루 한 번 (서버 CPU 절약)
+// 빌드 때는 만들지 않고 처음 요청 때 만들어 하루 저장 (매 요청마다 새로 그리지 않게)
+export const dynamicParams = true;
+export function generateStaticParams() { return []; }
 
 // 카카오톡 등으로 공유된 링크가 열리는 혜택 소개 페이지
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
