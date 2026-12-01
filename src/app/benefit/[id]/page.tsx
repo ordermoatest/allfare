@@ -13,7 +13,7 @@ import { leanRobots } from '@/lib/seoMode';
 import { fitDesc } from '@/lib/text';
 import { indexedBenefitIds } from '@/lib/server/sitemaps';
 
-export const revalidate = 3600;
+export const revalidate = 86400; // 하루 한 번 (서버 CPU 절약)
 
 // 카카오톡 등으로 공유된 링크가 열리는 혜택 소개 페이지
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {

@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
       rg: r.scope !== 'local' && looksRegional(r.name as string, r.summary as string) ? 1 : undefined,
     }));
     return NextResponse.json({ items, asOf: await lastSync('benefits'), region: validSgg ? `${sido} ${sgg}` : validSido ? sido : '전국' }, {
-      headers: { 'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400' },
+      headers: { 'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400' },
     });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : '목록을 불러오지 못했어요' }, { status: 500 });
