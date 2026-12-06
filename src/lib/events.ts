@@ -10,6 +10,7 @@ export const EVENTS: Ev[] = [
   { date: '2026-11-27', title: '청년미래적금 2차 계좌 개설 마감', sub: '기간 넘기면 가입 안 돼요', slug: 'youth-future-savings' },
   { date: '2026-12-09', title: '등유·LPG 가구 난방비 추가 지급', sub: '14만 7천원 · 국민행복카드로', slug: 'energy-voucher' },
   { date: '2026-12-11', title: '농식품바우처 신청 마감', sub: '생계급여 가구 · 누리집·주민센터', slug: 'basic-livelihood-2027' },
+  { date: '2026-12-24', title: '2027 노인일자리 참여자 모집 마감', sub: '지역별로 더 빠를 수 있어요 · 1544-3388', slug: 'basic-pension' },
   { date: '2026-12-24', title: '생리용품 바우처 신청 마감', sub: '9~24세 · 1년치 16만 8천원', slug: 'near-poverty' },
   { date: '2026-12-31', title: '에너지바우처 신청 마감', sub: '복지로·주민센터', slug: 'energy-voucher' },
   { date: '2026-12-31', title: '문화누리카드 잔액 소멸', sub: '남은 금액은 다음 해로 안 넘어가요', slug: 'culture-nuri-year-end' },
