@@ -8,7 +8,8 @@ const BLOCK = ['AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'PetalBot', 'Byte
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/admin', '/api/'] },
+      // /?b=혜택ID 는 홈에서 혜택 창을 여는 앱 주소(홈과 같은 페이지)라 크롤링하지 않게 함
+      { userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/?b='] },
       { userAgent: BLOCK, disallow: '/' },
     ],
     sitemap: `${SITE}/sitemap.xml`,

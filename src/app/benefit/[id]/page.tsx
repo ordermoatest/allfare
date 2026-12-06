@@ -118,7 +118,7 @@ export default async function BenefitPage({ params }: { params: { id: string } }
           <section className="panel">
             <h2 className="bh2">이런 분이 받을 수 있어요</h2>
             <ul className="bchk">{checks.map((c) => <li key={c}>{c}</li>)}</ul>
-            <a className="bmy" href={`/?b=${encodeURIComponent(b.id)}`}>내 조건으로 받을 수 있는지 확인하기 →</a>
+            <a className="bmy" rel="nofollow" href={`/?b=${encodeURIComponent(b.id)}`}>내 조건으로 받을 수 있는지 확인하기 →</a>
           </section>
         )}
         <section className="panel">
@@ -143,7 +143,7 @@ export default async function BenefitPage({ params }: { params: { id: string } }
         )}
         {localLink && <a className="gbanner bguide" href={localLink.href}><span><b>{localLink.label} 복지 혜택 모두 보기</b><small>우리 동네 지원금 모음</small></span><span aria-hidden>›</span></a>}
         {guide && <a className="gbanner bguide" href={`/guide/${guide.slug}`}><span><b>{guide.title}</b><small>올페어 복지 가이드</small></span><span aria-hidden>›</span></a>}
-        <a className="cta" href={`/?b=${encodeURIComponent(b.id)}`} style={{ display: 'grid', placeItems: 'center', textDecoration: 'none', background: 'var(--card)', color: 'var(--mint)' }}>내가 받을 수 있는 혜택 더 찾기</a>
+        <a className="cta" rel="nofollow" href={`/?b=${encodeURIComponent(b.id)}`} style={{ display: 'grid', placeItems: 'center', textDecoration: 'none', background: 'var(--card)', color: 'var(--mint)' }}>내가 받을 수 있는 혜택 더 찾기</a>
         <Footer notes={['정확한 지원 조건과 선정 여부는 신청처에서 꼭 확인하세요.']} />
       </main>
     </div>
