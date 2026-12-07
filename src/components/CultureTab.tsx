@@ -1,5 +1,6 @@
 'use client';
 import { FormEvent, PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import AdSlot from './AdSlot';
 import CatBar from './CatBar';
 import Footer from './Footer';
 import KakaoMap from './KakaoMap';
@@ -258,7 +259,7 @@ export default function CultureTab({ visible, onPick, toast, onHome, onMore }: {
                 {radius < 3000 && !flt.length && <><br /><button className="linkbtn" onClick={() => setRadius(3000)}>반경 3km로 넓히기</button></>}
               </div>
             )}
-            {shown.map((s) => (
+            {shown.map((s, i) => [
               <button key={s.id} className={`item ${focus === s.id ? 'focus' : ''}`} onClick={() => pickFromList(s)}>
                 <div className="row">
                   <span className="tags"><span className="tag"><StoreIcon cat={s.category || ''} />{s.category || '기타'}</span>{s.review_count > 0 && <span className="mt check">후기 {s.review_count}</span>}</span>
@@ -269,8 +270,10 @@ export default function CultureTab({ visible, onPick, toast, onHome, onMore }: {
                 {(s.paid_yes || s.paid_no || s.rating_avg) ? (() => { const pl = paidLine(s.paid_yes, s.paid_no, s.rating_avg); return (
                   <span className="paidsum">{pl.text && <span className="paidok">✓ {pl.text}</span>}{pl.warn && <span className="paidno">⚠ {s.no_items?.length ? `${s.no_items.map((k) => (ITEMS[k] || k).replace(/^\S+\s/, '')).join('·')} 결제 안 됨` : pl.warn}</span>}</span>
                 ); })() : null}
-              </button>
-            ))}
+              </button>,
+              // 광고: 5번째 가맹점 다음, 이후 15곳마다 1개 (혜택 목록과 같은 방식)
+              (i === 4 || (i > 4 && (i - 4) % 15 === 0)) ? <AdSlot key={`ad${i}`} where="culture" size="banner" /> : null,
+            ])}
           </div>
           </>)}
         </>
