@@ -1,3 +1,4 @@
+import { fixStore } from '@/lib/storeFix';
 import 'server-only';
 import { db } from './supabase';
 import { SGG } from '../regions';
@@ -41,7 +42,7 @@ export async function storesOf(sido: string, sgg?: string): Promise<RegionStore[
       .eq('active', true).or(conds.join(',')).order('name').range(from, from + 999);
     if (error) throw new Error(error.message); // 오류면 빈 페이지가 하루 동안 저장되지 않게
     if (!data?.length) break;
-    out.push(...(data as RegionStore[]));
+    out.push(...(data as RegionStore[]).map(fixStore));
     if (data.length < 1000) break;
   }
   // 후기 수 붙이기 (숨김 제외)
