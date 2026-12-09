@@ -9,6 +9,7 @@ import { SIDO_BY_SHORT, sidoStats, storesOf } from '@/lib/server/regionStores';
 import { ogImage } from '@/lib/og';
 import { lastSync } from '@/lib/server/asof';
 import ShareButton from '@/components/ShareButton';
+import YearEndNotice from '@/components/YearEndNotice';
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -58,6 +59,7 @@ export default async function SidoPage({ params }: { params: { sido: string } })
       {st && st.total > 0 ? (
         <>
           <p>{full}에는 문화누리카드를 쓸 수 있는 가맹점이 <b>{n(st.total)}곳</b> 있어요. {top[0] ? <>{top[0].name} 가맹점이 가장 많고, </> : null}시·군·구를 골라 가까운 사용처를 확인해 보세요. 올해 지원금은 <b>12월 31일</b>까지 써야 해요.</p>
+          <YearEndNotice from="sido" />
           <div className="sstat"><div><small>전체 가맹점</small><b>{n(st.total)}</b></div><div><small>가장 많은 분야</small><b>{top[0]?.name || '-'}</b></div></div>
           <h2>분야별 가맹점</h2>
           <div className="sdbars">{top.map((c) => <div key={c.name} className="sdbar"><span>{c.name}</span><i style={{ width: `${Math.max(2, Math.round((c.n / max) * 100))}%` }} /><span>{n(c.n)}</span></div>)}</div>

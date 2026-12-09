@@ -1080,3 +1080,11 @@ nav.tabs .ic { width: 54px; }
 .srh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .gtable.tight { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .gtable.tight td { padding-left: 6px; padding-right: 6px; }
+/* 12월 잔액 소멸 안내 */
+.yend { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 12px 14px; border-radius: 16px; background: rgba(255, 138, 76, .12); border: 1px solid rgba(255, 138, 76, .45); color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .08s; }
+.yend:active { transform: scale(.98); }
+.yend-d { flex: none; min-width: 52px; text-align: center; padding: 6px 8px; border-radius: 10px; background: #ff8a4c; color: #fff; font-weight: 800; font-size: 14px; }
+.yend-t { flex: 1; min-width: 0; }
+.yend-t b { display: block; font-size: 15px; }
+.yend-t small { display: block; font-size: 12px; color: var(--sub); margin-top: 2px; }
+.yend-a { color: #ff8a4c; font-size: 22px; font-weight: 700; }

@@ -2,6 +2,7 @@ import Brand from './Brand';
 import ShareButton from './ShareButton';
 import MoreBenefits from './MoreBenefits';
 import Footer from './Footer';
+import YearEndNotice from './YearEndNotice';
 import type { RegionStore } from '@/lib/server/regionStores';
 import { SITE } from '@/lib/site';
 import { fmtAsOf } from '@/lib/types';
@@ -39,6 +40,7 @@ export default function RegionStores({ sidoShort, sidoFull, sgg, stores, sibling
       ) : (
         <p>아직 {place}의 가맹점 정보를 정리하고 있어요. 올페어 지도에서 가까운 사용처를 찾아보세요.</p>
       )}
+      <YearEndNotice from="region" />
       <a className="gcta" href={mapHref}>📍 {place} 사용처 지도로 보기 →</a>
 
       {catList.length > 0 && (
