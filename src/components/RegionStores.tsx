@@ -26,7 +26,19 @@ export default function RegionStores({ sidoShort, sidoFull, sgg, stores, sibling
     { name: sidoShort, item: `${SITE}/culture/${encodeURIComponent(sidoShort)}` },
     ...(sgg ? [{ name: sgg, item: `${SITE}/culture/${encodeURIComponent(sidoShort)}/${encodeURIComponent(sgg)}` }] : []),
   ];
-  const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) };
+  const n = (x: number) => x.toLocaleString();
+  const eg = (l: RegionStore[]) => l.slice(0, 2).map((s) => s.name).join(', ');
+  // AI·검색엔진이 그대로 인용하기 좋은 질문·답 (화면과 구조화 데이터 둘 다)
+  const faq = stores.length ? [
+    { q: `${place}에서 문화누리카드 어디서 쓸 수 있나요?`, a: `${sidoFull}${sgg ? ` ${sgg}` : ''}에는 문화누리카드 가맹점이 ${n(stores.length)}곳 있어요. ${catList.slice(0, 3).map(([c, l]) => `${c} ${n(l.length)}곳(${eg(l)} 등)`).join(', ')} 순으로 많아요.` },
+    { q: '2026년 문화누리카드는 얼마이고 언제까지 써야 하나요?', a: '1인당 연 15만원(13~18세·60~64세는 16만원)이에요. 12월 31일이 지나면 남은 금액은 사라지고 다음 해로 넘어가지 않아요. 올해 3만원 이상 쓰고 자격이 유지되면 2027년에는 신청 없이 자동으로 충전돼요.' },
+    { q: '문화누리카드로 안 되는 곳은 어디인가요?', a: '음식점, 카페, 편의점, 다이소, 옷가게, 가전 매장에서는 쓸 수 없어요. 서점·영화관·공연·전시·체육시설·여행처럼 문화·여행·체육 분야 가맹점에서만 결제돼요. 가맹점이라도 결제 전 가게에 확인하는 게 좋아요.' },
+    { q: '가까운 가맹점이 없으면 온라인으로도 쓸 수 있나요?', a: '네. 교보문고·예스24·알라딘 같은 온라인 서점, 영화 예매, OTT, 여행 예약 사이트 중 가맹점으로 등록된 곳에서 쓸 수 있어요. 처음 온라인에서 쓰려면 문화누리 누리집에서 인터넷 사용 등록을 하세요.' },
+  ] : [];
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })) },
+    ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
+  ];
 
   return (
     <main className="doc guide">
@@ -36,7 +48,7 @@ export default function RegionStores({ sidoShort, sidoFull, sgg, stores, sibling
       <div className="gtitle"><h1>{place} 문화누리카드 사용처</h1><ShareButton title={`${place} 문화누리카드 사용처`} text={stores.length ? `가맹점 ${stores.length.toLocaleString()}곳 · 올페어` : '올페어'} from="region_top" /></div>
       {stores.length ? (
         <p>{sidoFull}{sgg ? ` ${sgg}` : ''}에서 문화누리카드를 쓸 수 있는 가맹점은 <b>{stores.length.toLocaleString()}곳</b>이에요.
-          {catList.length > 0 && <> {catList.slice(0, 3).map(([c, l]) => `${c} ${l.length}곳`).join(', ')} 순으로 많아요.</>}</p>
+          {catList.length > 0 && <> {catList.slice(0, 3).map(([c, l]) => `${c} ${l.length}곳`).join(', ')} 순으로 많아요.</>} 2026년 지원금(1인 15만원)은 <b>12월 31일</b>까지 써야 해요.</p>
       ) : (
         <p>아직 {place}의 가맹점 정보를 정리하고 있어요. 올페어 지도에서 가까운 사용처를 찾아보세요.</p>
       )}
@@ -65,12 +77,21 @@ export default function RegionStores({ sidoShort, sidoFull, sgg, stores, sibling
         </section>
       ))}
 
-      <h2>문화누리카드, 이것만 알아두세요</h2>
-      <ul>
-        <li>2026년 문화누리카드는 1인당 연 15만원(13~18세·60~64세는 16만원)이에요.</li>
-        <li>기초생활수급자·차상위계층 중 만 6세 이상이면 받을 수 있어요.</li>
-        <li>가맹점 목록은 공개 자료 기준이라 실제와 다를 수 있어요. 방문 전에 가게에 결제 가능 여부를 확인해 보세요.</li>
-      </ul>
+      {faq.length > 0 ? (
+        <section className="gfaq">
+          <h2>{place} 문화누리카드 자주 묻는 질문</h2>
+          {faq.map((f, i) => <details key={f.q} open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      ) : (
+        <>
+          <h2>문화누리카드, 이것만 알아두세요</h2>
+          <ul>
+            <li>2026년 문화누리카드는 1인당 연 15만원(13~18세·60~64세는 16만원)이에요.</li>
+            <li>기초생활수급자·차상위계층 중 만 6세 이상이면 받을 수 있어요.</li>
+            <li>가맹점 목록은 공개 자료 기준이라 실제와 다를 수 있어요. 방문 전에 가게에 결제 가능 여부를 확인해 보세요.</li>
+          </ul>
+        </>
+      )}
       <a className="plink" href="/guide/culture-nuri-card">문화누리카드 신청 방법 자세히 보기 →</a>
       <ShareButton title={`${place} 문화누리카드 사용처`} text="우리 동네 문화누리카드 사용처 · 올페어" from="region_bottom" big label="이 지역 사용처 공유하기" />
 
