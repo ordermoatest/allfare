@@ -1,15 +1,16 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { GUIDES } from '@/lib/guides';
+import { NEWS } from '@/lib/news';
 import { upcoming } from '@/lib/events';
 import { track } from '@/lib/client';
 import { Logo } from './Brand';
-import PopularNews from './PopularNews';
-import { IcCalc, IcChevron, IcShare, IcTicket } from './icons';
+import { IcShare } from './icons';
 
 type Tab = 'home' | 'culture' | 'explore' | 'my';
 export type PcActive = 'home' | 'culture' | 'region' | 'guide' | 'news' | 'my' | '';
-const PICK = ['youth-rent', 'parent-benefit', 'basic-pension'];
+// 가이드 게시판: 위 2개는 고정(추천), 아래는 최근 고친 순
+const PIN_GUIDES = ['2027-welfare-changes', 'culture-nuri-2027'];
 
 /**
  * PC(넓은 화면) 상단 메뉴바 — 폰에서는 숨김
@@ -47,7 +48,17 @@ export function PcTop({ active, go, onShare, hasProfile }: { active: PcActive; g
 
 /** PC(넓은 화면)에서만 보이는 양옆 — 왼쪽: 소개·일정·QR / 오른쪽: 바로가기·인기 소식·가이드·공유 */
 export default function PcSide({ onShare, onMy }: { onShare: () => void; onMy: () => void }) {
-  const picks = PICK.map((s) => GUIDES.find((g) => g.slug === s)).filter(Boolean) as typeof GUIDES;
+  const pinG = PIN_GUIDES.map((s) => GUIDES.find((g) => g.slug === s)).filter(Boolean) as typeof GUIDES;
+  const restG = GUIDES.filter((g) => !PIN_GUIDES.includes(g.slug)).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 3);
+  // 소식 게시판: 최근 45일 인기 2개 고정 + 최신순
+  const [hotN, setHotN] = useState<string[]>([]);
+  useEffect(() => {
+    fetch('/api/news/popular').then((r) => r.json()).then((j: { items?: { slug: string }[] }) => {
+      const cut = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+      setHotN((j.items || []).map((x) => x.slug).filter((sl) => NEWS.some((n) => n.slug === sl && String(n.date) >= cut)).slice(0, 2));
+    }).catch(() => {});
+  }, []);
+  const newsRows = [...hotN.map((sl) => NEWS.find((n) => n.slug === sl)!), ...NEWS.filter((n) => !hotN.includes(n.slug))].slice(0, 5);
   // 날짜 계산은 브라우저에서 (서버와 하루 차이 방지)
   const [evs, setEvs] = useState<ReturnType<typeof upcoming>>([]);
   const [today, setToday] = useState('');
@@ -62,16 +73,14 @@ export default function PcSide({ onShare, onMy }: { onShare: () => void; onMy: (
       <aside className="pcside left" aria-label="올페어 소개와 일정">
         <div className="pcintro">
           <h2><span>내가 받을 수 있는</span> <span>복지 혜택,</span> <span>1분이면 찾아요</span></h2>
-          <p>정부·지자체 혜택 1만여 개 중에서 나에게 맞는 것만 골라드려요. 로그인 없이 무료예요.</p>
         </div>
         {evs.length > 0 && (
           <section>
-            <p className="pclbl">놓치면 안 되는 일정{today && <small>{today}</small>}</p>
-            <div className="pcev">
+            <p className="pcbh"><b>놓치면 안 되는 일정</b>{today && <small>{today}</small>}</p>
+            <div className="pcbd">
               {evs.map((e) => (
                 <a key={e.title} href={`/guide/${e.slug}`} onClick={() => track('pc_event', { slug: e.slug })}>
-                  <span className="pcdate"><b>{e.label}</b><em className={e.hot ? 'hot' : ''}>{e.dday}</em></span>
-                  <span><b>{e.title}</b><small>{e.sub}</small></span>
+                  <span className="t">{e.title}</span><em className={e.hot ? 'hot' : ''}>{e.dday}</em>
                 </a>
               ))}
             </div>
@@ -86,34 +95,21 @@ export default function PcSide({ onShare, onMy }: { onShare: () => void; onMy: (
 
       <aside className="pcside right" aria-label="바로가기">
         <section>
-          <p className="pclbl">바로가기</p>
-          <div className="pclinks">
-            <a href="/guide/child-money-calc" onClick={() => track('pc_side', { to: 'calc_child' })}><IcCalc />부모급여·아동수당 계산기<IcChevron size={15} /></a>
-            <a href="/guide/basic-pension-calc" onClick={() => track('pc_side', { to: 'calc_pension' })}><IcCalc />기초연금 모의계산<IcChevron size={15} /></a>
-            <a href="/guide/work-incentive-calc" onClick={() => track('pc_side', { to: 'calc_eitc' })}><IcCalc />근로장려금 계산기<IcChevron size={15} /></a>
-            <a href="/guide/median-income" onClick={() => track('pc_side', { to: 'calc' })}><IcCalc />기준중위소득 계산기<IcChevron size={15} /></a>
-            <a href="/guide/culture-nuri-card" onClick={() => track('pc_side', { to: 'culture-guide' })}><IcTicket />문화누리카드 안내<IcChevron size={15} /></a>
-          </div>
-        </section>
-        <section>
-          <p className="pclbl">인기 복지 소식</p>
-          <PopularNews variant="side" from="pc_side" />
-          <a className="pcmore" href="/news">소식 전체 보기 →</a>
-        </section>
-        <section>
-          <p className="pclbl">많이 찾는 복지 가이드</p>
-          <div className="pcguides">
-            {picks.map((g) => (
-              <a key={g.slug} href={`/guide/${g.slug}`} onClick={() => track('pc_side', { to: g.slug })}><b>{g.title}</b>{g.sub && <small>{g.sub}</small>}</a>
+          <p className="pcbh"><b>복지 가이드</b><a href="/guide">더보기 ›</a></p>
+          <div className="pcbd">
+            {[...pinG, ...restG].map((g, i) => (
+              <a key={g.slug} className={i < pinG.length ? 'pin' : ''} href={`/guide/${g.slug}`} onClick={() => track('pc_side', { to: g.slug })}>{i < pinG.length && <i className="pcbadge">추천</i>}<span className="t">{g.title}</span><em>{g.updated.slice(5).replace('-', '.')}</em></a>
             ))}
           </div>
-          <a className="pcmore" href="/guide">가이드 전체 보기 →</a>
         </section>
-        <div className="pcsharebox">
-          <b>가족·친구에게 알려주세요</b>
-          <p>받을 수 있는 혜택을 몰라서 놓치는 경우가 많아요</p>
-          <button onClick={onShare}><IcShare size={16} />올페어 공유하기</button>
-        </div>
+        <section>
+          <p className="pcbh"><b>복지 소식</b><a href="/news">더보기 ›</a></p>
+          <div className="pcbd">
+            {newsRows.map((n) => (
+              <a key={n.slug} className={hotN.includes(n.slug) ? 'pin' : ''} href={`/news/${n.slug}`} onClick={() => track('pc_side', { to: 'news_' + n.slug })}>{hotN.includes(n.slug) && <i className="pcbadge hot">인기</i>}<span className="t">{n.title}</span><em>{String(n.date).slice(5).replace('-', '.')}</em></a>
+            ))}
+          </div>
+        </section>
       </aside>
     </>
   );

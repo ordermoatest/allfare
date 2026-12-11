@@ -10,7 +10,9 @@ export default function PopularNews({ variant, from }: { variant: 'card' | 'side
   const [list, setList] = useState<Item[]>(NEWS.slice(0, 3));
   useEffect(() => {
     fetch('/api/news/popular').then((r) => r.json()).then((j: { items?: { slug: string }[] }) => {
-      const top = (j.items || []).map((x) => NEWS.find((n) => n.slug === x.slug)).filter(Boolean) as Item[];
+      // 45일 지난 소식은 순위에서 뺌 (오래 쌓인 조회수로 옛 글이 위에 남는 문제)
+      const cut = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+      const top = (j.items || []).map((x) => NEWS.find((n) => n.slug === x.slug)).filter((n): n is Item => !!n && String(n.date) >= cut);
       const rest = NEWS.filter((n) => !top.includes(n));
       setList([...top, ...rest].slice(0, 3));
     }).catch(() => {});
@@ -27,7 +29,7 @@ export default function PopularNews({ variant, from }: { variant: 'card' | 'side
     );
   }
   return (
-    <section className="pnews" aria-label="인기 복지 소식">
+    <section className={`pnews ${from === 'home' ? 'home' : ''}`} aria-label="인기 복지 소식">
       <div className="pnh"><b>📰 인기 복지 소식</b><a href="/news">전체 보기 ›</a></div>
       {list.map((n, i) => (
         <a key={n.slug} className="pnrow" href={`/news/${n.slug}`} onClick={() => track('popular_news', { slug: n.slug, from })}>

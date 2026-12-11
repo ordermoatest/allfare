@@ -1,8 +1,8 @@
 'use client';
 import AdSlot from './AdSlot';
-import SeasonBanner from './SeasonBanner';
+import QuickMenu from './QuickMenu';
+import PickGrid, { BenefitCard, amountOf } from './PickGrid';
 import { useMemo, useState } from 'react';
-import CatBar from './CatBar';
 import Footer from './Footer';
 import PopularNews from './PopularNews';
 import { IcHeartFill, IcSearch } from './icons';
@@ -79,6 +79,7 @@ export default function BenefitsTab({ profile, items, error, region, asOf, liked
   const [sort, setSort] = useState<SortKey>('dl');
   const [picked, setPicked] = useState<Tier | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  const [full, setFull] = useState(false); // 카드 추천 대신 전체 목록 보기
 
   const likesOf = (b: BItem) => likeCounts[b.id] ?? b.l;
 
@@ -163,22 +164,42 @@ export default function BenefitsTab({ profile, items, error, region, asOf, liked
   const sortSel = <label className="sortsel"><span className="sr">정렬</span><select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>{(Object.keys(SORTS) as SortKey[]).map((k) => <option key={k} value={k}>{SORTS[k]}</option>)}</select></label>;
   const pickCat = (k: string) => { setCat(k); setLimit(PAGE); track('pick_category', { cat: k }); };
   const asOfLine = [profile.set ? region : '', fmtAsOf(asOf) ? `${fmtAsOf(asOf)} 정부24 기준` : ''].filter(Boolean).join(' · ');
+  // 카드 아래 칩: 꼭 맞음·누구나=금액(없으면 맞은 조건) / 확인 필요=확인할 조건 / 안 맞음=안 맞는 이유
+  const chipFor = (b: BItem, t: Tier): { t: string; k: '' | 'q' | 'x' } => {
+    const cs = chipsOf(b, t, profile);
+    if (t === 'no') { const x = cs.find((c) => c.k === 'x'); if (x) return { t: x.t, k: 'x' }; }
+    if (t === 'maybe') { const q = cs.find((c) => c.k === 'q'); if (q) return { t: q.t, k: 'q' }; }
+    return { t: amountOf(b.s || '') || cs.find((c) => c.k === 'ok')?.t || '', k: '' };
+  };
   const list = (
-    <div className="list">
+    <>
       {sorted.length === 0 && <div className="empty" style={{ padding: '14px 8px' }}>{query || cat !== '전체' ? '이 조건으로 찾은 혜택이 없어요' : '해당하는 혜택이 없어요'}</div>}
-      {sorted.slice(0, limit).map(({ b }, i) => (i === 4 || (i > 4 && (i - 4) % 15 === 0))
-        ? [card(b, pick), <AdSlot key={`ad${i}`} where="benefits" size="banner" />]
-        : card(b, pick))}
-      {sorted.length > limit && <button className="morebtn" onClick={() => setLimit((l) => l + PAGE)}>더 보기 ({(sorted.length - limit).toLocaleString()}개 남음)</button>}
-    </div>
+      <div className="pgw">
+        {sorted.slice(0, limit).map(({ b }, i) => [
+          <BenefitCard key={b.id} b={b} liked={!!liked[b.id]} chip={chipFor(b, pick)} onOpen={onOpen} dim={pick === 'no'} />,
+          (i === 3 || (i > 3 && (i - 3) % 16 === 0)) ? <div key={`ad${i}`} className="pgad"><AdSlot where="benefits" size="banner" /></div> : null,
+        ])}
+      </div>
+      {sorted.length > limit && <button className="morebtn" onClick={() => setLimit((l) => l + PAGE)}>더보기 ({(sorted.length - limit).toLocaleString()}개 남음)</button>}
+    </>
   );
 
+  const condLine = [
+              age !== null ? `만 ${age}세` : null,
+              regionLabel(profile),
+              profile.inc ? `중위 ${profile.inc}` : null,
+              kids.length ? `자녀 ${kids.length}명` : null,
+              profile.head === 'Y' ? '세대주' : null,
+              profile.marry === 'M' ? '기혼' : profile.marry === 'P' ? '결혼 예정' : null,
+              ...profile.tags.filter((t) => t !== '해당 없음'),
+            ].filter(Boolean).join(' · ');
+  const quiet = !!items && items.length > 0 && !nothing; // 목록이 보이면 '내 조건' 줄은 카드 제목 아래로
   return (
     <>
-      <SeasonBanner />
       <label className="search"><span style={{ color: 'var(--mute)' }}><IcSearch /></span>
         <input value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => query && track('search_benefit', { q: query })} placeholder="월세, 육아, 교통비로 찾아보세요" aria-label="혜택 검색" enterKeyHint="search" />
       </label>
+      {!query && <QuickMenu />}
 
       {!profile.set ? (
         <section className="hero">
@@ -187,24 +208,16 @@ export default function BenefitsTab({ profile, items, error, region, asOf, liked
           <span style={{ fontSize: 14, lineHeight: 1.55 }}>생년월일, 사는 곳, 소득, 자녀를 알려주시면 받을 수 있는 혜택만 골라 드려요.</span>
           <button onClick={goMy}>내 조건 입력하기</button>
         </section>
-      ) : (
+      ) : !quiet ? (
         <section className="herox">
           <button className="hsum" onClick={goMy} aria-label="내 조건 바꾸기">
             <span className="hsum-l">내 조건</span>
-            <span className="hsum-t">{[
-              age !== null ? `만 ${age}세` : null,
-              regionLabel(profile),
-              profile.inc ? `중위 ${profile.inc}` : null,
-              kids.length ? `자녀 ${kids.length}명` : null,
-              profile.head === 'Y' ? '세대주' : null,
-              profile.marry === 'M' ? '기혼' : profile.marry === 'P' ? '결혼 예정' : null,
-              ...profile.tags.filter((t) => t !== '해당 없음'),
-            ].filter(Boolean).join(' · ')}</span>
+            <span className="hsum-t">{condLine}</span>
             <span className="hsum-e" aria-hidden>수정 ›</span>
           </button>
-          {(!items || items.length === 0 || nothing) && <b className="hxt">{!items ? '내 조건에 맞는 혜택을 찾는 중이에요' : items.length === 0 ? '혜택 정보를 준비하고 있어요' : '지금 조건에 맞는 혜택이 없어요'}</b>}
+          {<b className="hxt">{!items ? '내 조건에 맞는 혜택을 찾는 중이에요' : items.length === 0 ? '혜택 정보를 준비하고 있어요' : '지금 조건에 맞는 혜택이 없어요'}</b>}
         </section>
-      )}
+      ) : null}
 
       {sharePrompt && profile.set && (
         <div className="sprompt" role="status">
@@ -230,40 +243,54 @@ export default function BenefitsTab({ profile, items, error, region, asOf, liked
               <button className="linkbtn" onClick={goMy}>내 조건 다시 확인하기</button>
             </div>
           )}
-          {profile.set ? (
+          {profile.set && !full && !query && !nothing && all.fit > 0 ? (
+            <PickGrid
+              items={judged.filter((x) => x.t === 'fit').map((x) => x.b)} liked={liked}
+              fallback={(b) => chipsOf(b, 'fit', profile)[0]?.t || null}
+              cond={condLine} onEdit={goMy}
+              onOpen={onOpen} onAll={(c) => { setFull(true); setPicked('fit'); setCat(c); setLimit(PAGE); }}
+            />
+          ) : profile.set ? (
             <>
-              <div className="tgrid" role="tablist" aria-label="혜택 분류">
+              <div className="pgtop">
+                {all.fit > 0 && !query ? <button className="pgback" onClick={() => { setFull(false); track('pick_back', {}); }} aria-label="추천 카드로 돌아가기">‹ 전체 혜택</button> : <b className="pgttl">전체 혜택</b>}
+                {sortSel}
+              </div>
+              <button className="pgcond" onClick={goMy}><span>{condLine}</span><em>수정 ›</em></button>
+              <div className="tline" role="tablist" aria-label="혜택 분류">
                 {SECTIONS.map((x) => (
-                  <button key={x.tier} role="tab" aria-selected={pick === x.tier} className={`tcell ${x.tier} ${pick === x.tier ? 'on' : ''}`} onClick={() => choose(x.tier)}>
-                    <em>{x.name}</em><b>{total[x.tier].toLocaleString()}</b><small>{x.desc}</small>
+                  <button key={x.tier} role="tab" aria-selected={pick === x.tier} className={`${x.tier} ${pick === x.tier ? 'on' : ''}`} onClick={() => choose(x.tier)}>
+                    {x.name}<i>{total[x.tier].toLocaleString()}</i>
                   </button>
                 ))}
               </div>
-              <CatBar label="혜택 분야" items={counts} current={cat} onPick={pickCat} />
-              <div className="thead"><span className="tcount"><b>{sorted.length.toLocaleString()}개</b> 혜택</span>{sortSel}</div>
+              <div className="pgcat" role="tablist" aria-label="혜택 분야">
+                {counts.map((x) => <button key={x.key} role="tab" aria-selected={cat === x.key} className={cat === x.key ? 'on' : ''} onClick={() => pickCat(x.key)}>{x.key} <i>{x.count}</i></button>)}
+              </div>
             </>
           ) : (
             <>
-              <CatBar label="혜택 분야" items={counts} current={cat} onPick={pickCat} />
-              <div className="cap" style={{ padding: '0 4px' }}>조건 입력 전이라 전국 공통 혜택을 보여드려요. 사는 곳을 입력하면 우리 동네 혜택도 나와요.</div>
-              <div className="thead"><span className="tcount"><b>{sorted.length.toLocaleString()}개</b> 혜택</span>{sortSel}</div>
+              <div className="pgtop"><span className="pgsub">전국 공통 혜택 {sorted.length.toLocaleString()}개</span>{sortSel}</div>
+              <div className="pgcat" role="tablist" aria-label="혜택 분야">
+                {counts.map((x) => <button key={x.key} role="tab" aria-selected={cat === x.key} className={cat === x.key ? 'on' : ''} onClick={() => pickCat(x.key)}>{x.key} <i>{x.count}</i></button>)}
+              </div>
             </>
           )}
-          {list}
+          {!(profile.set && !full && !query && !nothing && all.fit > 0) && list}
           {asOfLine && <p className="cap asofline">{asOfLine}</p>}
         </>
       )}
       <PopularNews variant="card" from="home" />
-      <section className="seointro" aria-label="올페어 소개">
+      <section className="seointro v2" aria-label="올페어 소개">
         <h2>올페어로 할 수 있는 것</h2>
-        <p>올페어(allfare.kr)는 정부·지자체 복지 혜택 1만여 개 중에서 내 나이, 사는 곳, 소득, 자녀, 혼인 여부에 맞는 혜택을 골라주는 무료 조회 서비스예요. 로그인 없이 쓸 수 있고, 입력한 조건은 내 기기에만 저장돼요.</p>
-        <ul>
-          <li><a href="/guide/median-income">2026 기준중위소득 계산기</a>로 우리 집 소득이 몇 %인지 확인해요.</li>
-          <li><a href="/culture">지역별 문화누리카드 사용처</a>를 시·군·구별로 찾아요.</li>
-          <li><a href="/guide">복지 가이드</a>에서 <a href="/guide/youth-rent">청년월세 지원</a>, <a href="/guide/parent-benefit">부모급여</a>, <a href="/guide/child-allowance">아동수당</a>, <a href="/guide/basic-pension">기초연금</a>, <a href="/guide/work-incentive">근로장려금</a> 같은 주요 혜택을 쉽게 알아봐요.</li>
-        </ul>
+        <div className="sigrid">
+          <a href="/?tab=my"><i className="ic1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></svg></i><b>내 혜택 찾기</b><small>1만여 개 중 맞춤 추천</small></a>
+          <a href="/culture"><i className="ic2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg></i><b>문화누리 사용처</b><small>시·군·구별 가맹점·지도</small></a>
+          <a href="/guide/median-income"><i className="ic3"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11.5h2M14 11.5h2M8 15.5h2M14 15.5h2" /></svg></i><b>지원금 계산기</b><small>중위소득·아동수당·연금</small></a>
+          <a href="/guide"><i className="ic4"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z" /></svg></i><b>복지 가이드</b><small>헷갈리는 기준 한눈에</small></a>
+        </div>
+        <div className="sitags"><span>많이 찾는 가이드</span><div className="sitrow"><a href="/guide/youth-rent">청년월세</a><a href="/guide/parent-benefit">부모급여</a><a href="/guide/child-allowance">아동수당</a><a href="/guide/basic-pension">기초연금</a><a href="/guide/work-incentive">근로장려금</a></div></div>
       </section>
-      <a className="gbanner" href="/guide"><span aria-hidden>📘</span><span><b>복지 가이드</b><small>청년월세 · 부모급여 · 아동수당 · 기초연금 · 근로장려금 등 16가지</small></span><span aria-hidden>›</span></a>
       <Footer notes={['꼭 맞음·확인 필요 표시는 공개된 조건만 비교한 참고 정보예요.', '정확한 지원 조건과 선정 여부는 신청처에서 꼭 확인하세요.']} />
     </>
   );
