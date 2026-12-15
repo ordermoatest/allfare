@@ -1,6 +1,6 @@
 'use client';
+import TrackLink from './TrackLink';
 import { useEffect, useRef, useState } from 'react';
-import { track } from '@/lib/client';
 
 // 선 아이콘 (24 그리드)
 const P: Record<string, JSX.Element> = {
@@ -51,13 +51,13 @@ export default function QuickMenu() {
       {!edge.l && <button className="qmarr l" onClick={() => move(-1)} aria-label="이전 메뉴">‹</button>}
       <div className="qmrow" ref={ref} onScroll={upd}>
         {items.map((it) => (
-          <a key={it.href} href={it.href} onClick={() => track('quick_menu', { to: it.href })}>
+          <TrackLink key={it.href} href={it.href} event="quick_menu" params={{ to: it.href }}>
             <span className="qmi">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>{P[it.k]}</svg>
               {it.badge && <em>{it.badge}</em>}
             </span>
             <span className="qmt">{it.t}</span>
-          </a>
+          </TrackLink>
         ))}
       </div>
       {!edge.r && <button className="qmarr r" onClick={() => move(1)} aria-label="다음 메뉴">›</button>}

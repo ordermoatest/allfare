@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Brand from '@/components/Brand';
 import MoreBenefits from '@/components/MoreBenefits';
 import AdSlot from '@/components/AdSlot';
+import TrackLink from '@/components/TrackLink';
 import { withMidAd } from '@/lib/midAd';
 import Footer from '@/components/Footer';
 import { GROUPS, GUIDES, guideBySlug } from '@/lib/guides';
@@ -56,7 +57,7 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
         <h1><span aria-hidden>{g.emoji} </span>{g.title}</h1>
         {g.sub && <p className="gsubt">{g.sub}</p>}
         <div className="gmeta"><p className="gsmall">{y}년 {m}월 {d}일 기준 · 올페어</p><ShareButton title={g.title} text={g.sub || g.desc} from="guide_top" /></div>
-        {withMidAd(g.body, 'guide')}
+        {withMidAd(g.body, 'guide', g.cta.href === '/?tab=my' ? <TrackLink className="gtop" href="/?tab=my" event="guide_top_cta" params={{ slug: g.slug }}>내 조건으로 받을 수 있는 혜택 확인하기 ›</TrackLink> : undefined)}
         {g.faq && g.faq.length > 0 && (
           <section className="gfaq">
             <h2>자주 묻는 질문</h2>
